@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Runtime data & logs
+.xsbridge/
+~/.xsbridge/
+*.log
+logs/
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+*.tmp
+*~
+.idea/
+.vscode/
+
+# Test / local artifacts
+coverage/
+.nyc_output/
+
+# Project-specific temp files
+src/*.tmp.*

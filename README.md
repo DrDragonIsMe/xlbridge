@@ -340,6 +340,10 @@ Embedding 语义分类（首选）
 | `XSBRIDGE_ALLOWED_CHATS` | 允许的群聊 chat_id，逗号分隔 | 空=允许所有 |
 | `XSBRIDGE_REQUIRE_MENTION` | 群里是否需要 @bot | `true` |
 | `XSBRIDGE_CONFIG` | 配置文件路径 | `~/.xsbridge/config.json` |
+| `TEXT_API_KEY` / `TEXT_BASE_URL` / `TEXT_MODEL` | 文本/代码生成模型（降级时注入 Claude） | 不设置 |
+| `IMAGE_API_KEY` / `IMAGE_BASE_URL` / `IMAGE_MODEL` / `IMAGE_SIZE` | 图片生成模型 | 不设置 |
+| `VIDEO_API_KEY` / `VIDEO_BASE_URL` / `VIDEO_MODEL` | 视频生成模型 | 不设置 |
+| `MEDIA_DIR` | 媒体文件保存目录 | `/tmp/xsbridge/media` |
 
 ---
 
@@ -355,16 +359,43 @@ Embedding 语义分类（首选）
   "model": "claude-opus-4-7",
   "requireMentionInGroup": true,
   "multimodal": {
-    "openaiApiKey": "sk-xxxx",
-    "openaiBaseUrl": "https://api.esencloud.com/v1",
-    "imageModel": "gpt-image-2-all",
-    "imageSize": "1024x1024",
-    "imageEndpoint": "/images/generations",
-    "imageScript": "",
-    "videoApiKey": "sk-xxxx",
-    "videoBaseUrl": "https://dashscope.aliyuncs.com/api/v1",
-    "videoModel": "happyhorse-1.0-t2v",
-    "videoScript": "",
+    "text": {
+      "apiKey": "",
+      "baseUrl": "",
+      "model": "",
+      "endpoint": "",
+      "script": "",
+      "enabled": true,
+      "fallback": {
+        "tryModels": ["image", "video"],
+        "allowCodeGen": true
+      }
+    },
+    "image": {
+      "apiKey": "sk-xxxx",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "dall-e-3",
+      "size": "1024x1024",
+      "endpoint": "/images/generations",
+      "script": "",
+      "enabled": true,
+      "fallback": {
+        "tryModels": ["text"],
+        "allowCodeGen": true
+      }
+    },
+    "video": {
+      "apiKey": "sk-xxxx",
+      "baseUrl": "https://dashscope.aliyuncs.com/api/v1",
+      "model": "happyhorse-1.0-t2v",
+      "endpoint": "",
+      "script": "",
+      "enabled": true,
+      "fallback": {
+        "tryModels": ["text", "image"],
+        "allowCodeGen": true
+      }
+    },
     "mediaDir": "/tmp/xsbridge/media"
   },
   "intentMatchers": {
@@ -398,19 +429,38 @@ Embedding 语义分类（首选）
 
 #### 媒体生成 (`multimodal`)
 
+`multimodal` 现在分为 **text / image / video** 三个独立模型配置，每个模型都可以设置 API 或自定义脚本，并配置降级策略。
+
 | 字段 | 说明 | 默认值 |
 |------|------|--------|
-| `openaiApiKey` | 图片生成 API Key | - |
-| `openaiBaseUrl` | 图片 API 基础地址 | `https://api.openai.com/v1` |
-| `imageModel` | 图片模型 | `dall-e-3` |
-| `imageSize` | 图片尺寸 | `1024x1024` |
-| `imageEndpoint` | 图片 API 端点路径 | `/images/generations` |
-| `imageScript` | **自定义图片生成脚本路径**（设置后覆盖 API） | - |
-| `videoApiKey` | 视频生成 API Key | - |
-| `videoBaseUrl` | 视频 API 地址 | `https://dashscope.aliyuncs.com/api/v1` |
-| `videoModel` | 视频模型 | `happyhorse-1.0-t2v` |
-| `videoScript` | **自定义视频生成脚本路径**（设置后覆盖默认脚本） | - |
+| `text.apiKey` | 文本/代码生成 API Key（降级时注入 Claude） | - |
+| `text.baseUrl` | 文本 API 基础地址 | - |
+| `text.model` | 文本模型名称 | - |
+| `text.endpoint` | 自定义 API endpoint | - |
+| `text.script` | 自定义脚本路径（优先级高于 API） | - |
+| `text.enabled` | 是否启用 | `true` |
+| `text.fallback.tryModels` | 文本不可用时的降级顺序 | `['image', 'video']` |
+| `text.fallback.allowCodeGen` | 是否允许用文本模型写代码生成 | `true` |
+| `image.apiKey` | 图片生成 API Key | - |
+| `image.baseUrl` | 图片 API 基础地址 | `https://api.openai.com/v1` |
+| `image.model` | 图片模型 | `dall-e-3` |
+| `image.size` | 图片尺寸 | `1024x1024` |
+| `image.endpoint` | 图片 API 端点路径 | `/images/generations` |
+| `image.script` | **自定义图片生成脚本路径**（设置后覆盖 API） | - |
+| `image.enabled` | 是否启用 | `true` |
+| `image.fallback.tryModels` | 图片不可用时的降级顺序 | `['text']` |
+| `image.fallback.allowCodeGen` | 是否允许降级为代码生成 | `true` |
+| `video.apiKey` | 视频生成 API Key | - |
+| `video.baseUrl` | 视频 API 地址 | `https://dashscope.aliyuncs.com/api/v1` |
+| `video.model` | 视频模型 | `happyhorse-1.0-t2v` |
+| `video.endpoint` | 自定义 API endpoint | - |
+| `video.script` | **自定义视频生成脚本路径** | - |
+| `video.enabled` | 是否启用 | `true` |
+| `video.fallback.tryModels` | 视频不可用时的降级顺序 | `['text', 'image']` |
+| `video.fallback.allowCodeGen` | 是否允许降级为代码生成 | `true` |
 | `mediaDir` | 媒体文件目录 | `/tmp/xsbridge/media` |
+
+**降级策略说明**：当目标模型未配置 API Key/脚本，或生成失败时，bridge 会按 `fallback.tryModels` 顺序尝试其他模型。例如图片模型不可用时，可降级为调用 Claude 编写 Python 代码生成图片；视频模型不可用时，可降级为生成关键帧图片。`allowCodeGen` 控制是否允许 Claude 写代码（Python/matplotlib/ffmpeg 等）来生成媒体。
 
 #### 意图匹配 (`intentMatchers`)
 
@@ -497,7 +547,7 @@ bridge **直接调用 API**，不经过 Claude Bash 工具，更快速可靠。
   ↓
 bridge 提取 prompt
   ↓
-POST ${openaiBaseUrl}${imageEndpoint}  (默认 /images/generations)
+POST ${multimodal.image.baseUrl}${multimodal.image.endpoint}  (默认 /images/generations)
   ↓
 base64 解码保存到 mediaDir/images/
   ↓
@@ -506,9 +556,9 @@ bridge 自动发送到飞书
 文件发送后自动删除
 ```
 
-#### 模式二：自定义脚本（`imageScript`）
+#### 模式二：自定义脚本（`image.script`）
 
-当配置了 `multimodal.imageScript` 时，bridge 会调用你的脚本而非直接调 API。适合接入非 OpenAI 格式的图片服务（如通义万相、Stable Diffusion 等）。
+当配置了 `multimodal.image.script` 时，bridge 会调用你的脚本而非直接调 API。适合接入非 OpenAI 格式的图片服务（如通义万相、Stable Diffusion 等）。
 
 **脚本接口**：
 ```bash
@@ -518,10 +568,10 @@ your-script "<prompt>" "<outputFile>"
 **注入的环境变量**：
 | 变量 | 说明 |
 |------|------|
-| `IMAGE_API_KEY` | `multimodal.openaiApiKey` |
-| `IMAGE_BASE_URL` | `multimodal.openaiBaseUrl` |
-| `IMAGE_MODEL` | `multimodal.imageModel` |
-| `IMAGE_SIZE` | `multimodal.imageSize` |
+| `IMAGE_API_KEY` | `multimodal.image.apiKey` |
+| `IMAGE_BASE_URL` | `multimodal.image.baseUrl` |
+| `IMAGE_MODEL` | `multimodal.image.model` |
+| `IMAGE_SIZE` | `multimodal.image.size` |
 | `MEDIA_DIR` | `multimodal.mediaDir` |
 
 **示例脚本**（调用兼容 OpenAI 格式的第三方服务）：
@@ -543,23 +593,27 @@ curl -s -X POST "$IMAGE_BASE_URL/images/generations" \
 ```json
 {
   "multimodal": {
-    "imageScript": "/usr/local/bin/my-image-gen",
-    "openaiApiKey": "sk-xxx",
-    "openaiBaseUrl": "https://your-service.com/v1",
-    "imageModel": "your-model"
+    "image": {
+      "script": "/usr/local/bin/my-image-gen",
+      "apiKey": "sk-xxx",
+      "baseUrl": "https://your-service.com/v1",
+      "model": "your-model"
+    }
   }
 }
 ```
 
-#### 自定义 endpoint（`imageEndpoint`）
+#### 自定义 endpoint（`image.endpoint`）
 
-如果你的图片服务兼容 OpenAI API 格式但端点路径不同，只需修改 `imageEndpoint`：
+如果你的图片服务兼容 OpenAI API 格式但端点路径不同，只需修改 `image.endpoint`：
 
 ```json
 {
   "multimodal": {
-    "openaiBaseUrl": "https://api.yourservice.com/v1",
-    "imageEndpoint": "/v1/images/generations"
+    "image": {
+      "baseUrl": "https://api.yourservice.com/v1",
+      "endpoint": "/v1/images/generations"
+    }
   }
 }
 ```
@@ -580,12 +634,14 @@ curl -s -X POST "$IMAGE_BASE_URL/images/generations" \
 3. 任务完成后下载视频
 4. bridge 自动发送到飞书
 
-#### 自定义脚本（`videoScript`）
+#### 自定义脚本（`video.script`）
 
 ```json
 {
   "multimodal": {
-    "videoScript": "/usr/local/bin/my-video-gen"
+    "video": {
+      "script": "/usr/local/bin/my-video-gen"
+    }
   }
 }
 ```
@@ -593,9 +649,9 @@ curl -s -X POST "$IMAGE_BASE_URL/images/generations" \
 **注入的环境变量**：
 | 变量 | 说明 |
 |------|------|
-| `VIDEO_API_KEY` | `multimodal.videoApiKey` |
-| `VIDEO_BASE_URL` | `multimodal.videoBaseUrl` |
-| `VIDEO_MODEL` | `multimodal.videoModel` |
+| `VIDEO_API_KEY` | `multimodal.video.apiKey` |
+| `VIDEO_BASE_URL` | `multimodal.video.baseUrl` |
+| `VIDEO_MODEL` | `multimodal.video.model` |
 | `MEDIA_DIR` | `multimodal.mediaDir` |
 
 ### 支持的媒体类型
@@ -606,6 +662,29 @@ curl -s -X POST "$IMAGE_BASE_URL/images/generations" \
 | 视频 | `.mp4` `.mov` `.avi` `.webm` | `mediaDir/videos/` |
 
 > 生成的媒体文件发送后会**自动删除**，不会占用磁盘空间。
+
+### 降级生成
+
+当某个模型未配置、禁用或生成失败时，xsbridge 会按该模型的 `fallback.tryModels` 顺序尝试其他可用模型，而不是直接报错：
+
+```
+用户请求图片
+  ↓
+image 模型未配置/失败
+  ↓
+fallback.tryModels = ["text"]
+  ↓
+调用 Claude 编写 Python 代码生成图片
+  ↓
+自动检测并发送生成的媒体文件
+```
+
+默认降级策略：
+- **图片缺失** → 尝试 `text`（Claude 写 Python 绘图/合成）
+- **视频缺失** → 依次尝试 `text`、`image`（先生成关键帧图片）
+- **文本缺失** → 依次尝试 `image`、`video`
+
+如果所有降级方案都失败，bot 会回复失败原因。你可以在配置中关闭 `allowCodeGen` 来禁止 Claude 写代码生成媒体。
 
 ---
 
@@ -661,8 +740,8 @@ A: 检查日志 `[intent]` 输出。如果是 `text`，说明 `intentMatchers.im
 **Q: 配置了自定义图片模型但没有生效**
 
 A: 确认配置方式：
-- 如果是 **OpenAI-compatible API** → 配置 `openaiBaseUrl` + `imageEndpoint` + `openaiApiKey`
-- 如果是 **非兼容 API** → 配置 `imageScript` 自定义脚本
+- 如果是 **OpenAI-compatible API** → 配置 `multimodal.image.baseUrl` + `multimodal.image.endpoint` + `multimodal.image.apiKey`
+- 如果是 **非兼容 API** → 配置 `multimodal.image.script` 自定义脚本
 - 检查日志 `[media:image]` 确认实际使用的 adapter
 
 ---
@@ -694,6 +773,104 @@ A: 确认配置方式：
 ```
 
 ---
+
+## Web 管理界面
+
+xsbridge 内置轻量 Web 管理面板，无需额外前端构建，基于原生 HTML/JS + Node `http` 实现。
+
+### 启动
+
+```bash
+# 仅启动 Web 管理后台（可管理配置/服务/日志，不运行 bridge）
+xsbridge web
+
+# 同时启动 bridge bot 和 Web 管理后台
+xsbridge web --run
+```
+
+也可以修改 `start_xsbridge.sh` 使用：
+
+```bash
+./start_xsbridge.sh web --run
+```
+
+默认监听 `http://127.0.0.1:8745`。
+
+### 常用选项
+
+| 参数 | 说明 | 默认值 |
+|------|------|--------|
+| `-p, --port <port>` | Web 端口 | `8745` |
+| `-h, --host <host>` | 绑定地址 | `127.0.0.1` |
+| `-t, --token <token>` | 访问令牌（Authorization: Bearer） | 无 |
+| `--run` | 同时在前台运行 bridge | 否 |
+| `-c, --config <path>` | 指定配置文件 | `~/.xsbridge/config.json` |
+
+环境变量 `XSBRIDGE_WEB_TOKEN` 也可用于设置访问令牌。
+
+### 功能
+
+- **概览**：Bridge 状态、消息统计、意图分布、活跃会话/任务
+- **配置**：可视化编辑 `config.json`，保存前自动备份到 `config.json.bak`
+- **服务**：查看 systemd 服务状态，执行 start / stop / restart
+- **日志**：查看 daemon stdout/stderr，支持 SSE 实时推送
+- **进程**：查看当前运行的所有前台 bridge 进程
+
+### 安全建议
+
+- 默认只绑定 `127.0.0.1`，如需外网访问请通过 Nginx/Caddy 等反向代理并启用 HTTPS。
+- 使用 `--token` 启用简单的 Bearer Token 认证。
+- 配置页面返回的敏感字段（`appSecret`、`multimodal.image.apiKey`、`multimodal.video.apiKey`、`multimodal.text.apiKey`）已做掩码处理，保存时保持原值不变。
+
+### 实现架构
+
+```
+xsbridge web [--run]
+        │
+        ├─ src/cli/web.ts          # 命令入口：解析参数、可选启动 Bridge
+        ├─ src/web/server.ts       # Node 原生 HTTP 服务器，静态资源 + API 路由
+        ├─ src/web/api.ts          # REST API 业务逻辑
+        ├─ src/web/public/         # 原生 HTML/CSS/JS 管理面板
+        └─ src/web/stats.ts        # 统计收集器（Bridge 运行时上报）
+```
+
+### API 端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/status` | 当前实例、系统服务、前台进程状态 |
+| GET | `/api/config` | 读取配置（敏感字段已掩码） |
+| POST | `/api/config` | 保存配置，自动备份到 `config.json.bak` |
+| GET | `/api/service/status` | systemd 服务状态 |
+| POST | `/api/service/start` | 启动后台服务 |
+| POST | `/api/service/stop` | 停止后台服务 |
+| POST | `/api/service/restart` | 重启后台服务 |
+| GET | `/api/logs?type=stdout\|stderr&lines=N&follow=false` | 读取日志 |
+| GET | `/api/logs?type=stdout\|stderr&lines=N&follow=true` | SSE 实时推送日志 |
+| GET | `/api/stats` | 消息统计、意图分布、活跃会话/任务 |
+| GET | `/api/registry` | 运行中的前台进程列表 |
+
+### 相关源码
+
+| 文件 | 说明 |
+|------|------|
+| `src/web/stats.ts` | 统计收集器，供 Bridge 上报消息/意图/会话事件 |
+| `src/web/server.ts` | 基于 Node 原生 `http` 的轻量服务器 |
+| `src/web/api.ts` | REST API 路由与业务逻辑 |
+| `src/web/public/index.html` | 管理面板页面 |
+| `src/web/public/app.js` | 原生 JS 前端逻辑 |
+| `src/web/public/style.css` | 管理面板样式 |
+| `src/cli/web.ts` | `xsbridge web` 命令实现 |
+| `src/index.ts` | 注册 `web` 子命令 |
+| `src/channel.ts` | 集成统计钩子 |
+| `build.js` | 构建时复制 `src/web/public` 到 `dist/web/public` |
+
+### 验证
+
+- `npm run build` 成功，`dist/web/public/` 已生成静态资源
+- Web 服务器可正常启动并响应请求
+- 配置读取/保存、服务状态/控制、日志读取、统计接口均测试通过
+- 保存配置时会自动备份原文件到 `config.json.bak`
 
 ## 开发
 
@@ -728,15 +905,25 @@ npm run build   # 打包到 dist/
 ```
 
 **图片通道两种模式**：
-- **API 模式**（默认）：直接调用 OpenAI-compatible API（`openaiBaseUrl` + `imageEndpoint`）
-- **脚本模式**（`imageScript` 配置后）：调用用户自定义脚本，适合接入非兼容 API 的图片服务
+- **API 模式**（默认）：直接调用 OpenAI-compatible API（`multimodal.image.baseUrl` + `multimodal.image.endpoint`）
+- **脚本模式**（`multimodal.image.script` 配置后）：调用用户自定义脚本，适合接入非兼容 API 的图片服务
 
 **视频通道**：
 - **默认脚本**：`/tmp/xsbridge/gen-video`（DashScope 异步轮询）
-- **自定义脚本**（`videoScript` 配置后）：调用用户脚本
+- **自定义脚本**（`multimodal.video.script` 配置后）：调用用户脚本
+
+**降级通道**：
+- 当目标模型不可用时，bridge 按 `fallback.tryModels` 顺序尝试备用模型（如图片 → 文本代码生成、视频 → 关键帧图片）
 
 xsbridge 的核心设计理念是**最小可用 + 意图路由 + 可配置**：
 - 意图识别规则完全可配置（`intentMatchers`）
 - 媒体生成支持自定义脚本或 API endpoint
 - 文字、图片、视频、飞书操作各走各路，互不阻塞
-# xlbridge
+
+---
+
+## 相关文档
+
+- [`MIGRATION.md`](./MIGRATION.md) — 配置格式迁移说明（v4 → v5）
+- [`CHANGELOG.md`](./CHANGELOG.md) — 变更日志
+- [`PLAN.md`](./PLAN.md) — 多模态配置升级完成说明

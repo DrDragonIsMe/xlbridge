@@ -1,0 +1,114 @@
+/* ================================================================
+   xsbridge 配置文件示例
+   ----------------------------------------------------------------
+   复制为 ~/.xsbridge/config.json 后按需修改。
+
+   配置格式版本 : 5
+   ----------------------------------------------------------------
+   字段说明见 README.md 或文件内注释。
+   ================================================================= */
+{
+  "appId": "cli_xxxxxxxxxxxx",
+  "appSecret": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "tenant": "feishu",
+
+  "model": "claude-opus-4-7",
+  "claudeBinary": "claude",
+
+  "requireMentionInGroup": true,
+  "allowedUsers": [],
+  "allowedChats": [],
+
+  "multimodal": {
+    "text": {
+      "apiKey": "",
+      "baseUrl": "",
+      "model": "",
+      "endpoint": "",
+      "script": "",
+      "enabled": true,
+      "fallback": {
+        "tryModels": ["image", "video"],
+        "allowCodeGen": true
+      }
+    },
+    "image": {
+      "apiKey": "sk-xxxx",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "dall-e-3",
+      "size": "1024x1024",
+      "endpoint": "/images/generations",
+      "script": "",
+      "enabled": true,
+      "fallback": {
+        "tryModels": ["text"],
+        "allowCodeGen": true
+      }
+    },
+    "video": {
+      "apiKey": "sk-xxxx",
+      "baseUrl": "https://dashscope.aliyuncs.com/api/v1",
+      "model": "happyhorse-1.0-t2v",
+      "endpoint": "",
+      "script": "",
+      "enabled": true,
+      "fallback": {
+        "tryModels": ["text", "image"],
+        "allowCodeGen": true
+      }
+    },
+    "mediaDir": "/tmp/xsbridge/media"
+  },
+
+  "intentModel": {
+    "name": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+    "quantized": true,
+    "remoteHost": "https://huggingface.co",
+    "autoCheckUpdate": true
+  },
+
+  "intentMatchers": {
+    "image": {
+      "keywords": [
+        "生成图片", "画一张", "画个", "画一", "画只", "画幅",
+        "生成一张图", "生成一", "给我画"
+      ],
+      "regex": "(生成|画|给我画|画个|画张|画只|画幅).{0,15}(图|图片|画)"
+    },
+    "video": {
+      "keywords": [
+        "生成视频", "做一段视频", "生成一段视频",
+        "做个视频", "做视频", "生成个视频"
+      ],
+      "regex": "(生成|做|制作).{0,30}(视频|短片)"
+    },
+    "feishu": {
+      "keywords": [
+        "查询用户", "创建文档", "发送消息",
+        "查用户", "飞书文档", "lark 文档"
+      ]
+    }
+  },
+
+  "rag": {
+    "localDirs": [],
+    "feishuDocs": {
+      "enabled": false,
+      "folderTokens": []
+    },
+    "fallbackMode": "auto",
+    "topK": 5,
+    "similarityThreshold": 0.5,
+    "multimodal": {
+      "image": false,
+      "video": false
+    },
+    "dbPath": ""
+  },
+
+  "meta": {
+    "version": "5",
+    "lastTouchedAt": "2026-06-23T12:00:00.000Z",
+    "lastTouchedBy": "0.1.0"
+  }
+}

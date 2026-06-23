@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xsbridge 管理面板</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>xsbridge 管理面板</h1>
+      <div class="status-pill" id="connectionStatus">连接中…</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">概览</button>
+      <button class="tab" data-tab="config">配置</button>
+      <button class="tab" data-tab="service">服务</button>
+      <button class="tab" data-tab="logs">日志</button>
+      <button class="tab" data-tab="registry">进程</button>
+    </nav>
+
+    <main class="content">
+      <section id="tab-overview" class="tab-panel active">
+        <div class="cards" id="overviewCards"></div>
+        <h2>意图分布</h2>
+        <div class="intent-grid" id="intentGrid"></div>
+      </section>
+
+      <section id="tab-config" class="tab-panel">
+        <div class="toolbar">
+          <button class="btn primary" id="saveConfigBtn">保存配置</button>
+          <button class="btn" id="reloadConfigBtn">重新加载</button>
+          <span class="hint">保存前会自动备份原配置到 config.json.bak</span>
+        </div>
+        <div class="form" id="configForm"></div>
+      </section>
+
+      <section id="tab-service" class="tab-panel">
+        <div class="cards" id="serviceCards"></div>
+        <div class="toolbar">
+          <button class="btn primary" id="serviceStart">启动</button>
+          <button class="btn" id="serviceStop">停止</button>
+          <button class="btn" id="serviceRestart">重启</button>
+          <button class="btn" id="serviceRefresh">刷新状态</button>
+        </div>
+        <pre class="log-view" id="serviceOutput"></pre>
+      </section>
+
+      <section id="tab-logs" class="tab-panel">
+        <div class="toolbar">
+          <select id="logType">
+            <option value="stdout">stdout</option>
+            <option value="stderr">stderr</option>
+          </select>
+          <input type="number" id="logLines" value="100" min="10" max="500" style="width:80px">
+          <button class="btn" id="logLoad">加载</button>
+          <button class="btn primary" id="logFollow">实时推送</button>
+          <button class="btn" id="logClear">清空显示</button>
+        </div>
+        <pre class="log-view" id="logView"></pre>
+      </section>
+
+      <section id="tab-registry" class="tab-panel">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>ID</th><th>PID</th><th>Bot</th><th>启动</th></tr>
+          </thead>
+          <tbody id="registryBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
